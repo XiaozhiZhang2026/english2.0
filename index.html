@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta charset="utf-8">
+    <title></title>
+</head>
+<body>
+    
+</body>
+</html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#07060a" />
+  <title>魔鬼学英语 · 30天回炉 & PWA 锁屏版</title>
+  <style>
+    :root {
+      --bg: #07060a;
+      --panel: #140d19;
+      --panel-2: #22152b;
+      --panel-3: #2d1b38;
+      --line: rgba(255, 46, 85, 0.28);
+      --line-soft: rgba(255, 255, 255, 0.1);
+      --accent: #ff2e55;
+      --accent-2: #ff7a93;
+      --gold: #f59e0b;
+      --ok: #22c55e;
+      --info: #38bdf8;
+      --text: #f7f2f8;
+      --muted: #b6a6bd;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+      background:
+        radial-gradient(circle at 50% -12%, rgba(255, 46, 85, 0.24), transparent 52%),
+        radial-gradient(circle at 85% 30%, rgba(120, 20, 60, 0.16), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 10px 12px 112px;
+      overflow-x: hidden;
+    }
+    .phone { width: 100%; max-width: 448px; min-width: 0; }
+
+    #intro {
+      position: fixed; inset: 0; z-index: 99;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      background: radial-gradient(circle at center, #2b0914, #07060a 74%);
+      transition: opacity 0.35s ease;
+    }
+    #intro.hide { opacity: 0; pointer-events: none; }
+    .intro-title { font-size: 30px; font-weight: 800; letter-spacing: 2px; }
+    .intro-sub { font-size: 13px; color: var(--muted); }
+    .intro-tip { margin-top: 4px; font-size: 12px; color: #ff9cb0; opacity: 0.92; text-align: center; padding: 0 16px; }
+    .lock-box { display: flex; flex-direction: column; gap: 8px; width: 272px; margin-top: 6px; }
+    .lock-input { margin-top: 0 !important; text-align: center; letter-spacing: 4px; }
+    .lock-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .lock-err { min-height: 18px; font-size: 12px; color: #ff6b85; text-align: center; }
+
+    .top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 8px 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 16px; min-width: 0; }
+    .brand-meta { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+    .brand-sub { font-size: 10px; color: var(--muted); font-weight: 500; }
+
+    .devil-svg {
+      width: 48px; height: 48px; overflow: visible; flex: 0 0 auto;
+      filter: drop-shadow(0 4px 12px rgba(255, 46, 85, 0.28));
+    }
+    .devil-svg.hit { filter: drop-shadow(0 4px 14px rgba(245, 158, 11, 0.38)); }
+    .devil-svg.win { filter: drop-shadow(0 4px 16px rgba(34, 197, 94, 0.36)); }
+    .devil-svg.idle { animation: devilFloat 2.8s ease-in-out infinite; }
+    .devil-svg.roast { animation: devilSnarl 0.36s ease; }
+    .devil-svg.hit { animation: devilHit 0.38s ease; }
+    .devil-svg.win { animation: devilWin 0.55s ease; }
+    .devil-svg .mouth-idle { display: inline; }
+    .devil-svg .mouth-roast, .devil-svg .mouth-hit, .devil-svg .mouth-win { display: none; }
+    .devil-svg.roast .mouth-idle, .devil-svg.hit .mouth-idle, .devil-svg.win .mouth-idle { display: none; }
+    .devil-svg.roast .mouth-roast { display: inline; }
+    .devil-svg.hit .mouth-hit { display: inline; }
+    .devil-svg.win .mouth-win { display: inline; }
+    @keyframes devilFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
+    @keyframes devilSnarl { 0%,100%{transform:rotate(0)} 30%{transform:rotate(-8deg) scale(1.08)} 70%{transform:rotate(7deg) scale(1.08)} }
+    @keyframes devilHit { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px) rotate(-6deg)} 75%{transform:translateX(6px) rotate(6deg)} }
+    @keyframes devilWin { 0%{transform:scale(1)} 50%{transform:scale(1.16)} 100%{transform:scale(1)} }
+
+    .mini-btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; flex: 0 0 auto; }
+    .mini-btn { padding: 6px 8px; font-size: 11px; border-radius: 10px; }
+
+    .hud {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: 8px 0; padding: 8px 12px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; font-size: 12px;
+    }
+    .hp-wrap { flex: 1; max-width: 165px; }
+    .hp-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .hp-seg {
+      height: 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.08);
+      overflow: hidden; position: relative; transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .hp-seg::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transform-origin: left center; transform: scaleX(0);
+      transition: transform 0.32s cubic-bezier(.2,1.2,.3,1);
+    }
+    .hp-seg.on::after { transform: scaleX(1); }
+    .hp-seg.drain { animation: hpDrain 0.38s ease; }
+    .hp-seg.heal::after { background: linear-gradient(90deg, var(--ok), #86efac); animation: hpHeal 0.55s ease; }
+    .hp-bars.low .hp-seg.on { border-color: rgba(255,46,85,0.75); animation: hpPulse 0.9s ease-in-out infinite; }
+    .hp-meter { height: 3px; margin-top: 5px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .hp-meter > i { display: block; height: 100%; width: 100%; background: var(--accent); transition: width 0.35s ease; }
+    @keyframes hpDrain { 0%{transform:scale(1.15);filter:brightness(1.8)} 100%{transform:scale(0.92);filter:brightness(0.7)} }
+    @keyframes hpHeal { 0%{filter:brightness(1.8)} 100%{filter:brightness(1)} }
+    @keyframes hpPulse { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(1.25)} }
+
+    .days { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 6px; scrollbar-width: none; }
+    .days::-webkit-scrollbar { display: none; }
+    .days button { flex: 0 0 auto; padding: 8px 11px; font-size: 12px; }
+
+    .subbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-bottom: 8px; font-size: 11px; color: var(--muted); flex-wrap: wrap;
+    }
+    .pill-btn { padding: 5px 9px; font-size: 11px; border-radius: 999px; }
+
+    button {
+      border: 1px solid var(--line-soft); border-radius: 12px;
+      background: var(--panel-2); color: var(--text); font-size: 14px; cursor: pointer;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.active, button.primary { background: var(--accent); font-weight: 700; border-color: transparent; }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px;
+      animation: cardIn 0.24s ease; touch-action: pan-y;
+    }
+    .card.shake { animation: shake 0.3s ease; }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shake { 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+    .meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); gap: 6px; flex-wrap: wrap; }
+    .tag { background: rgba(255,46,85,0.18); color: #ff9cb0; padding: 2px 8px; border-radius: 999px; }
+    .phrase { font-size: 25px; font-weight: 800; margin: 10px 0 4px; line-height: 1.25; }
+    .zh { font-size: 15px; color: var(--muted); margin-bottom: 10px; }
+
+    .chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip-btn {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+      padding: 6px 11px; border-radius: 999px; font-size: 13px;
+      transition: transform 0.2s cubic-bezier(.2,1.4,.3,1), background 0.2s ease, border-color 0.2s ease;
+    }
+    .chip-btn.picked { background: rgba(255,46,85,0.28); border-color: var(--accent); color: #ffd7df; transform: translateY(-2px) scale(1.05); }
+    .chips.snap .chip-btn { transform: scale(1.08); background: rgba(34,197,94,0.22); border-color: var(--ok); }
+    .merge-btn { padding: 6px 10px; font-size: 12px; border-radius: 999px; }
+
+    .roast { font-size: 13px; color: #ff9eb2; margin: 6px 0; }
+    .pitfall { font-size: 13px; color: var(--muted); }
+
+    .rec-row { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+    .rec-row.recording { grid-template-columns: 1fr auto; }
+    .stop-rec-btn {
+      min-height: 48px; padding: 0 14px; font-weight: 700;
+      border-color: rgba(255, 46, 85, 0.7); background: rgba(255, 46, 85, 0.22); color: #ffd7df;
+    }
+
+    .fallback-bar {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(255, 156, 176, 0.42);
+      background: rgba(34, 21, 43, 0.72);
+    }
+    .fallback-bar.show { display: block; }
+    .fallback-title { font-size: 12px; color: #ff9cb0; margin-bottom: 8px; }
+    .fallback-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .fallback-reasons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+    .fallback-btn { min-height: 40px; font-size: 12px; padding: 6px 8px; }
+
+    .rating-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .rating-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; min-height: 52px; padding: 6px 4px; font-size: 13px;
+    }
+    .rating-btn span { font-size: 11px; color: var(--muted); }
+    .rating-btn[data-rating="again"] { border-color: rgba(255, 46, 85, 0.55); }
+    .rating-btn[data-rating="hard"]  { border-color: rgba(245, 158, 11, 0.45); }
+    .rating-btn[data-rating="good"]  { border-color: rgba(34, 197, 94, 0.45); }
+    .rating-btn[data-rating="easy"]  { border-color: rgba(56, 189, 248, 0.45); }
+
+    .wave { display: none; align-items: center; justify-content: center; gap: 5px; height: 32px; margin-top: 10px; }
+    .wave.active { display: flex; }
+    .wave i { display: block; width: 5px; height: 8px; border-radius: 999px; background: linear-gradient(180deg, var(--accent-2), var(--accent)); transition: height 0.08s ease; }
+    .interim-draft {
+      margin-top: 8px; padding: 6px 10px; border-radius: 10px;
+      border: 1px dashed rgba(255, 156, 176, 0.35); background: rgba(0, 0, 0, 0.25);
+      font-size: 12px; color: var(--muted); display: none; word-break: break-word;
+    }
+    .interim-draft.show { display: block; }
+    .interim-draft b { color: #ffd7df; font-weight: 600; }
+
+    .diff-tokens { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tok { font-size: 12px; padding: 3px 8px; border-radius: 8px; border: 1px solid transparent; }
+    .tok.ok { background: rgba(34,197,94,0.16); color: #86efac; border-color: rgba(34,197,94,0.35); }
+    .tok.miss { background: rgba(255,46,85,0.18); color: #ff9cb0; border-color: rgba(255,46,85,0.4); }
+
+    .reason-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .reason-chip { font-size: 11px; padding: 4px 8px; border-radius: 999px; }
+
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+    .furnace-item { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .mode-switch button { min-height: 38px; font-size: 13px; }
+    .game-pool { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .game-slot { min-height: 46px; padding: 8px 12px; border-radius: 12px; border: 1px dashed rgba(255,46,85,0.45); background: rgba(0,0,0,0.28); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+    .tile-btn { min-height: 40px; padding: 0 12px; font-weight: 700; font-size: 13px; }
+    .tile-btn.used { opacity: 0.35; pointer-events: none; }
+    .flash-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .flash-btn { min-height: 68px; font-size: 15px; font-weight: 700; padding: 10px; line-height: 1.25; }
+    .flash-bar { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin: 8px 0 12px; }
+    .flash-bar > i { display: block; height: 100%; width: 100%; background: var(--accent); transition: width 0.25s linear; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .big-btn { min-height: 46px; font-weight: 600; }
+    .full-btn { width: 100%; min-height: 48px; margin-top: 8px; font-weight: 700; }
+
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%; margin-top: 10px; padding: 10px 12px;
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(0,0,0,0.35); color: var(--text); font-size: 15px;
+    }
+    input[type="text"], input[type="password"] { min-height: 46px; }
+    .choices { display: grid; gap: 8px; margin-top: 10px; }
+    .choice { min-height: 48px; text-align: left; padding: 10px 14px; }
+    .fb { margin-top: 10px; font-size: 13px; min-height: 20px; color: var(--muted); }
+    .fb.ok { color: var(--ok); }
+    .fb.bad { color: #ff6b85; }
+
+    .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .pager button { min-height: 44px; }
+
+    .dock {
+      position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+      width: 100%; max-width: 448px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
+      padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(16, 10, 20, 0.94), rgba(8, 5, 11, 0.99));
+      border-top: 1px solid var(--line); backdrop-filter: blur(14px);
+    }
+    .dock button {
+      min-height: 60px; font-size: 10px; padding: 6px 2px; border-radius: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    }
+    .dock button .ico { font-size: 22px; line-height: 1; display: block; transition: transform 0.18s ease; }
+    .dock button.active .ico { transform: translateY(-1px) scale(1.08); }
+
+    .modal { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,0.78); }
+    .modal.show { display: flex; }
+    .modal-box { width: 100%; max-width: 410px; max-height: 88dvh; overflow-y: auto; background: #180f1d; border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+    canvas#poster { width: 100%; border-radius: 12px; margin-top: 10px; display: none; }
+  </style>
+</head>
+<body>
+  <div id="intro">
+    <svg class="devil-svg win" style="width:96px;height:96px" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <radialGradient id="introAura" cx="50%" cy="48%" r="55%"><stop offset="0%" stop-color="#ff2e55" stop-opacity="0.38"/><stop offset="100%" stop-color="#ff2e55" stop-opacity="0"/></radialGradient>
+        <linearGradient id="introHorn" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff758f"/><stop offset="55%" stop-color="#c9183a"/><stop offset="100%" stop-color="#4a0614"/></linearGradient>
+        <radialGradient id="introMask" cx="38%" cy="28%" r="72%"><stop offset="0%" stop-color="#471829"/><stop offset="65%" stop-color="#1d0b14"/><stop offset="100%" stop-color="#0b0509"/></radialGradient>
+        <linearGradient id="introRim" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff859b"/><stop offset="100%" stop-color="#7a0c22"/></linearGradient>
+      </defs>
+      <circle cx="32" cy="36" r="27" fill="url(#introAura)" />
+      <path d="M18 24 C11 16, 9 10, 11 6 C16 10, 21 15, 25 21 Z" fill="url(#introHorn)" />
+      <path d="M46 24 C53 16, 55 10, 53 6 C48 10, 43 15, 39 21 Z" fill="url(#introHorn)" />
+      <path d="M14 34 C14 22, 22 17, 32 17 C42 17, 50 22, 50 34 C50 46, 42 54, 32 56 C22 54, 14 46, 14 34 Z" fill="url(#introMask)" stroke="url(#introRim)" stroke-width="1.6" />
+      <path d="M18 29 L29 33 M46 29 L35 33" stroke="#ffd7df" stroke-width="2" stroke-linecap="round" />
+      <ellipse cx="24.5" cy="36" rx="3.4" ry="2.5" fill="#ff4d6d" /><ellipse cx="39.5" cy="36" rx="3.4" ry="2.5" fill="#ff4d6d" />
+      <path d="M22 44 Q32 53.5 42 44 Z" fill="#22c55e" />
+    </svg>
+    <div class="intro-title">魔鬼学英语</div>
+    <div class="intro-sub">30天词库 · 错题炉灶回炉 · 本地离线模式</div>
+    <div class="lock-box" id="lockBox">
+      <input id="lockPwd" class="lock-input" type="password" inputmode="numeric" maxlength="24" placeholder="输入契约密码" />
+      <div class="lock-row">
+        <button type="button" class="primary big-btn" id="unlockBtn">验证并进入</button>
+        <button type="button" class="big-btn" id="setFirstPwdBtn">设为新密码</button>
+      </div>
+      <div class="lock-err" id="lockErr"></div>
+    </div>
+    <div class="intro-tip" id="pwaStatus">本地离线模式检测中…</div>
+  </div>
+
+  <div class="phone">
+    <div class="top">
+      <div class="brand">
+        <svg id="devilFace" class="devil-svg idle" viewBox="0 0 64 64" aria-label="魔鬼表情">
+          <defs>
+            <radialGradient id="devilAura" cx="50%" cy="48%" r="55%"><stop offset="0%" stop-color="#ff2e55" stop-opacity="0.34"/><stop offset="100%" stop-color="#ff2e55" stop-opacity="0"/></radialGradient>
+            <linearGradient id="hornGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff758f"/><stop offset="55%" stop-color="#c9183a"/><stop offset="100%" stop-color="#4a0614"/></linearGradient>
+            <radialGradient id="maskGrad" cx="38%" cy="28%" r="72%"><stop offset="0%" stop-color="#471829"/><stop offset="65%" stop-color="#1d0b14"/><stop offset="100%" stop-color="#0b0509"/></radialGradient>
+            <linearGradient id="rimGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff859b"/><stop offset="100%" stop-color="#7a0c22"/></linearGradient>
+          </defs>
+          <circle cx="32" cy="36" r="27" fill="url(#devilAura)" />
+          <path d="M18 24 C11 16, 9 10, 11 6 C16 10, 21 15, 25 21 Z" fill="url(#hornGrad)" stroke="#ff9cb0" stroke-width="0.6" stroke-opacity="0.45" />
+          <path d="M46 24 C53 16, 55 10, 53 6 C48 10, 43 15, 39 21 Z" fill="url(#hornGrad)" stroke="#ff9cb0" stroke-width="0.6" stroke-opacity="0.45" />
+          <path d="M14 34 C14 22, 22 17, 32 17 C42 17, 50 22, 50 34 C50 46, 42 54, 32 56 C22 54, 14 46, 14 34 Z" fill="url(#maskGrad)" stroke="url(#rimGrad)" stroke-width="1.6" />
+          <path d="M18 29 L29 33 M46 29 L35 33" stroke="#ffd7df" stroke-width="2" stroke-linecap="round" opacity="0.92" />
+          <path d="M32 21 L34.5 26 L32 30 L29.5 26 Z" fill="#ff2e55" opacity="0.75" />
+          <ellipse cx="24.5" cy="36" rx="3.4" ry="2.5" fill="#ff4d6d" /><ellipse cx="39.5" cy="36" rx="3.4" ry="2.5" fill="#ff4d6d" />
+          <rect x="23.8" y="33.8" width="1.4" height="4.4" rx="0.7" fill="#12050a" /><rect x="38.8" y="33.8" width="1.4" height="4.4" rx="0.7" fill="#12050a" />
+          <g class="mouth-idle"><path d="M23 45 Q32 49.5 41 45" fill="none" stroke="#ff9eb2" stroke-width="2.1" stroke-linecap="round" /><path d="M25 46 L26.5 49.5 L28 46.7 M39 46 L37.5 49.5 L36 46.7" fill="#f7f2f8" opacity="0.85" /></g>
+          <g class="mouth-roast"><path d="M22 47 L27 43.5 L32 48.5 L37 43.5 L42 47" fill="none" stroke="#ff6b85" stroke-width="2.3" stroke-linejoin="round" /></g>
+          <g class="mouth-hit"><ellipse cx="32" cy="46.5" rx="4.2" ry="3.4" fill="none" stroke="#fbbf24" stroke-width="2.1" /></g>
+          <g class="mouth-win"><path d="M22 44 Q32 53.5 42 44 Z" fill="#22c55e" stroke="#bbf7d0" stroke-width="0.8" /></g>
+        </svg>
+        <div class="brand-meta">
+          <span>魔鬼学英语</span>
+          <span class="brand-sub" id="moodCaption">30天契约 · 待命</span>
+        </div>
+      </div>
+      <div class="mini-btns">
+        <button class="mini-btn" id="bgmBtn">BGM：关</button>
+        <button class="mini-btn active" id="sfxBtn">音效</button>
+        <button class="mini-btn active" id="voiceBtn">人声</button>
+        <button class="mini-btn" id="timerBtn">15:00</button>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="hp-wrap" aria-label="灵魂血量">
+        <div class="hp-bars" id="hpBars"></div>
+        <div class="hp-meter"><i id="hpMeter"></i></div>
+      </div>
+      <span id="clockView">15:00</span>
+      <span id="statView">连击 0 · 炉 0</span>
+    </div>
+
+    <div class="days" id="days"></div>
+    <div class="subbar">
+      <span id="rangeLabel">第 1-7 天 · 原型库</span>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <button type="button" class="pill-btn" id="packBtn">切到 D8-30</button>
+        <button type="button" class="pill-btn" id="quietBtn">轻声：关</button>
+        <button type="button" class="pill-btn" id="ioBtn">存档</button>
+      </div>
+    </div>
+
+    <div id="stage"></div>
+    <div class="pager" id="pager">
+      <button id="prevBtn">← 上一句</button>
+      <button id="nextBtn">下一句 →</button>
+    </div>
+  </div>
+
+  <div class="dock" id="dock">
+    <button data-tab="learn" class="active"><span class="ico">📖</span><span>跟读</span></button>
+    <button data-tab="dictation"><span class="ico">✍️</span><span>默写</span></button>
+    <button data-tab="dialogue"><span class="ico">💬</span><span>对话</span></button>
+    <button data-tab="game"><span class="ico">⚡</span><span>小游戏</span></button>
+    <button data-tab="blacklist"><span class="ico">🔥</span><span>错题炉</span></button>
+    <button data-tab="report"><span class="ico">🏆</span><span>战绩</span></button>
+  </div>
+
+  <div class="modal" id="detentionModal">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px;">魔鬼留堂</h3>
+      <p id="detentionText" style="font-size:13px;color:var(--muted);margin:0 0 10px;"></p>
+      <div class="choices" id="detentionOpts"></div>
+      <div class="grid-2" style="margin-top:10px;">
+        <button id="bribeBtn" class="big-btn">贿赂回1血</button>
+        <button id="giveUpBtn" class="big-btn">交卷结算</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="reportModal">
+    <div class="modal-box">
+      <h3 id="rankTitle" style="margin:0 0 8px;">勉强苟活</h3>
+      <div id="reportBody" style="font-size:14px;line-height:1.7;color:var(--muted);"></div>
+      <canvas id="poster" width="1280" height="880"></canvas>
+      <div class="grid-2" style="margin-top:12px;">
+        <button class="primary big-btn" id="exportBtn">生成高清海报</button>
+        <button class="big-btn" id="copyBtn">复制打卡文</button>
+      </div>
+      <button class="full-btn" id="closeReportBtn">继续练</button>
+      <div class="fb" id="copyFb"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="ioModal">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px;">存档与锁屏管理</h3>
+      <p style="font-size:12px;color:var(--muted);margin:0;">导出仅含学习进度/SM-2/炉灶；密码哈希单独保存在本地，不包含在存档中。</p>
+      <textarea id="ioBox" rows="6" spellcheck="false"></textarea>
+      <div class="grid-2">
+        <button type="button" class="big-btn" id="importSaveBtn">导入覆盖</button>
+        <button type="button" class="big-btn" id="exportCleanBtn">复制纯净存档</button>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <select id="lockTimeoutSel">
+          <option value="0">切后台：立即重锁</option>
+          <option value="180000" selected>切后台：3 分钟重锁</option>
+          <option value="600000">切后台：10 分钟重锁</option>
+          <option value="-1">切后台：不重锁</option>
+        </select>
+        <button type="button" class="big-btn" id="resetSaveBtn">重置存档</button>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <input id="newPwdInput" type="password" placeholder="新密码（留空则关锁）" style="margin-top:0;" />
+        <button type="button" class="big-btn" id="savePwdBtn">更新密码锁</button>
+      </div>
+      <button type="button" class="full-btn" id="closeIoBtn">关闭</button>
+      <div class="fb" id="ioFb"></div>
+    </div>
+  </div>
+
+<script>
+const BASE_DAYS = [
+  { day:1, theme:"破冰", bpm:108, items:[
+    { id:"d1-1", p:"Hi, I'm Leo.", core:"Hi", blocks:["h","i"], zh:"嗨，我是里奥。", roast:"连名字都不敢报，怕被恶魔记仇？", pitfall:"Hi 滑音饱满；I'm 闭唇收尾。", reply:"Hi Leo! Nice to meet you." },
+    { id:"d1-2", p:"Hello there!", core:"hello", blocks:["hel","lo"], zh:"你好呀！", roast:"别念成“哈喽”，嘴角别僵得像石膏。", pitfall:"there 的 th 轻咬舌尖。", reply:"Hello! How are you?" },
+    { id:"d1-3", p:"Good morning!", core:"morning", blocks:["mor","ning"], zh:"早上好！", roast:"醒了就出声，别像刚从棺材爬出来。", pitfall:"尾音 ng 别漏掉。", reply:"Good morning! Ready to suffer?" },
+    { id:"d1-4", p:"Good afternoon.", core:"afternoon", blocks:["af","ter","noon"], zh:"下午好。", roast:"太阳都晒屁股了，才想起来问好？", pitfall:"重音在后，noon 拉长。", reply:"Good afternoon! Need coffee?" },
+    { id:"d1-5", p:"Good evening.", core:"evening", blocks:["eve","ning"], zh:"晚上好。", roast:"夜晚是我的主场，你的发音却还在梦游。", pitfall:"别把 v 咬成 w。", reply:"Good evening! Still awake?" }
+  ]},
+  { day:2, theme:"礼貌", bpm:112, items:[
+    { id:"d2-1", p:"Thank you.", core:"thank", blocks:["th","ank"], zh:"谢谢你。", roast:"舌尖不伸出来，我当你在吐口水。", pitfall:"轻咬舌尖送气。", reply:"You're welcome." },
+    { id:"d2-2", p:"Thanks a lot.", core:"thanks", blocks:["th","anks"], zh:"非常感谢。", roast:"尾音 s 漏掉了，诚意直接打对折。", pitfall:"thanks 与 a 自然连读。", reply:"No problem at all." },
+    { id:"d2-3", p:"I'm sorry.", core:"sorry", blocks:["sor","ry"], zh:"对不起。", roast:"拼错单词的时候，你最擅长说这句。", pitfall:"r 别卷过头像“瑞”。", reply:"It's okay, try again." },
+    { id:"d2-4", p:"Excuse me.", core:"excuse", blocks:["ex","cuse"], zh:"打扰一下。", roast:"挤人之前先练熟，别只会用肩膀开路。", pitfall:"结尾 z 音别读成清 s。", reply:"Yes, how can I help?" },
+    { id:"d2-5", p:"No problem.", core:"problem", blocks:["prob","lem"], zh:"没问题。", roast:"你的英语水平才是最大的 problem。", pitfall:"结尾 m 闭唇收尾。", reply:"Great, let's move on." }
+  ]},
+  { day:3, theme:"寒暄", bpm:116, items:[
+    { id:"d3-1", p:"How are you?", core:"how", blocks:["h","ow"], zh:"你好吗？", roast:"别再条件反射回 I'm fine, and you? 了。", pitfall:"自然弱读连贯。", reply:"I'm good, thanks!" },
+    { id:"d3-2", p:"I'm fine.", core:"fine", blocks:["f","ine"], zh:"我还好。", roast:"假装很坚强，其实拼读已经阵亡。", pitfall:"尾音 n 别吞掉。", reply:"Good to hear." },
+    { id:"d3-3", p:"Not bad.", core:"bad", blocks:["b","ad"], zh:"还不错。", roast:"勉强及格的敷衍，很符合你的风格。", pitfall:"bad 短音嘴张大。", reply:"Better than yesterday." },
+    { id:"d3-4", p:"I'm good.", core:"good", blocks:["g","oo","d"], zh:"我挺好的。", roast:"短小精悍，适合词汇量贫瘠的你。", pitfall:"oo 别拉太长。", reply:"Awesome!" },
+    { id:"d3-5", p:"Me too.", core:"too", blocks:["t","oo"], zh:"我也一样。", roast:"复读机上线，脑子终于省电了。", pitfall:"too 嘴唇收圆拉长。", reply:"Same here." }
+  ]},
+  { day:4, theme:"告别", bpm:104, items:[
+    { id:"d4-1", p:"Bye-bye!", core:"bye", blocks:["b","ye"], zh:"拜拜！", roast:"挥手很快，背完这 5 个再走。", pitfall:"尾音滑音饱满。", reply:"Bye! Don't forget tomorrow." },
+    { id:"d4-2", p:"See you.", core:"see", blocks:["s","ee"], zh:"回头见。", roast:"别说“回头见”，你明天大概率断签。", pitfall:"see 拉长。", reply:"See you soon!" },
+    { id:"d4-3", p:"See you later.", core:"later", blocks:["la","ter"], zh:"待会见。", roast:"嘴上说着 later，心里想着 never。", pitfall:"later 的 t 可轻弹。", reply:"Catch you later." },
+    { id:"d4-4", p:"Good night.", core:"night", blocks:["n","igh","t"], zh:"晚安。", roast:"gh 不发音，就像你背书时的脑回路。", pitfall:"gh 不发音。", reply:"Sleep tight!" },
+    { id:"d4-5", p:"Take care.", core:"care", blocks:["c","are"], zh:"保重。", roast:"先照顾好你的声带，别破音。", pitfall:"别读成“卡儿”。", reply:"You too, take care." }
+  ]},
+  { day:5, theme:"回应", bpm:120, items:[
+    { id:"d5-1", p:"Yes, please.", core:"please", blocks:["pl","ease"], zh:"好的，请。", roast:"终于学会客气了，算你有点求生欲。", pitfall:"结尾浊音 /z/。", reply:"Here you go." },
+    { id:"d5-2", p:"No, thanks.", core:"no", blocks:["n","o"], zh:"不用了，谢谢。", roast:"拒绝得挺干脆，希望你对躺平也这样。", pitfall:"别读成生硬“诺”。", reply:"Sure, no worries." },
+    { id:"d5-3", p:"OK, got it.", core:"got", blocks:["g","ot"], zh:"明白，懂了。", roast:"真的懂了吗？别只会点头敷衍魔鬼。", pitfall:"got it 自然连读。", reply:"Prove it in the next round." },
+    { id:"d5-4", p:"I see.", core:"see", blocks:["s","ee"], zh:"我明白了。", roast:"恍然大悟的表情，其实还在云里雾里。", pitfall:"拉长 see。", reply:"Crystal clear." },
+    { id:"d5-5", p:"Sure thing.", core:"sure", blocks:["s","ure"], zh:"没问题/当然。", roast:"拍胸脯很快，听音抢答别秒跪。", pitfall:"thing 咬舌。", reply:"Deal!" }
+  ]},
+  { day:6, theme:"介绍", bpm:114, items:[
+    { id:"d6-1", p:"Nice to meet you.", core:"meet", blocks:["m","ee","t"], zh:"很高兴认识你。", roast:"双 e 拉长点，别念成听不懂的暗语。", pitfall:"meet you 连读。", reply:"Nice to meet you too." },
+    { id:"d6-2", p:"My name is Mia.", core:"name", blocks:["n","ame"], zh:"我叫米娅。", roast:"字母 e 在末尾偷懒，自己变成长音了。", pitfall:"结尾 m 闭唇。", reply:"Hi Mia, I'm Devil." },
+    { id:"d6-3", p:"Who are you?", core:"who", blocks:["wh","o"], zh:"你是谁？", roast:"灵魂拷问：你到底是来学英语还是来挨骂？", pitfall:"w 不发音。", reply:"Your pronunciation judge." },
+    { id:"d6-4", p:"This is Tom.", core:"this", blocks:["th","is"], zh:"这位是汤姆。", roast:"又是 th！今天不咬舌头就扣血。", pitfall:"别读成 d。", reply:"Hello Tom!" },
+    { id:"d6-5", p:"Welcome here!", core:"welcome", blocks:["wel","come"], zh:"欢迎来这里！", roast:"欢迎跳进火坑，每日 5 词概不退货。", pitfall:"重音在 wel-。", reply:"Glad to be here." }
+  ]},
+  { day:7, theme:"求助", bpm:108, items:[
+    { id:"d7-1", p:"Pardon?", core:"pardon", blocks:["par","don"], zh:"请再说一遍？", roast:"听不清就问，别装作母语者傻笑。", pitfall:"句尾明显上扬。", reply:"Let me repeat that." },
+    { id:"d7-2", p:"Say it again.", core:"again", blocks:["a","gain"], zh:"再说一遍。", roast:"第 7 天了还在重来，魔鬼都替你累。", pitfall:"say it 连读。", reply:"Sure, listen closely." },
+    { id:"d7-3", p:"Speak slowly.", core:"slowly", blocks:["slow","ly"], zh:"请说慢点。", roast:"语速慢下来，你的脑速也得跟上。", pitfall:"别漏掉 l。", reply:"No problem, 0.8x speed." },
+    { id:"d7-4", p:"I don't know.", core:"know", blocks:["k","now"], zh:"我不知道。", roast:"开头的 k 是摆设，别傻乎乎念出来。", pitfall:"k 不发音。", reply:"Then let's learn it now." },
+    { id:"d7-5", p:"Help me, please.", core:"help", blocks:["h","elp"], zh:"请帮帮我。", roast:"遇到生词就求救，这招你最熟练。", pitfall:"别念成“黑普”。", reply:"Hold on, I'm coming." }
+  ]}
+];
+
+const EXTRA_THEMES = [
+  "咖啡点单","地铁问路","酒店入住","迟到道歉","会议插话","邮件催稿","砍价博弈","租房看屋",
+  "看病描述","外卖纠错","健身打卡","拒绝加班","约饭改期","机场值机","借伞还债","复盘甩锅",
+  "夸人得体","甩开推销","Wi-Fi求助","电量告急","面试收尾","告别派对","终极审判"
+];
+const EXTRA_SEEDS = [
+  ["Iced latte, please.", "latte", ["lat","te"], "要杯冰拿铁。", "连咖啡都点不对，还想过关？", "尾音轻收。", "Large or medium?"],
+  ["Where is the exit?", "exit", ["ex","it"], "出口在哪里？", "别在迷宫里转圈丢人。", "ex 读 /egz/。", "Turn left ahead."],
+  ["Check in for Sam.", "check", ["check"], "山姆办理入住。", "护照拿稳，别掉在门口。", "ch 爆破清晰。", "ID please."],
+  ["Traffic was crazy.", "crazy", ["cra","zy"], "堵车疯了。", "别把赖床说成堵车。", "z 浊化到位。", "Happens every day."],
+  ["Quick question here.", "question", ["ques","tion"], "顺便问一句。", "打断别人前先练好气口。", "tion 弱读。", "Go ahead."]
+];
+
+const DAYS = [
+  ...BASE_DAYS,
+  ...EXTRA_THEMES.map((theme, idx) => {
+    const day = idx + 8;
+    const bpm = 106 + (day % 6) * 3;
+    const items = EXTRA_SEEDS.map((s, j) => ({
+      id:`d${day}-${j+1}`, p:s[0], core:s[1], blocks:s[2], zh:s[3], roast:s[4], pitfall:s[5], reply:s[6]
+    }));
+    return { day, theme, bpm, items };
+  })
+];
+const ALL = DAYS.flatMap(d => d.items);
+const KEY = "devil_30d_pwa_v1";
+const AUTH_KEY = "devil_30d_auth_v1";
+const LOCK_CFG_KEY = "devil_30d_lock_cfg_v1";
+const DAY_MS = 86400000;
+
+function defaultStore(){ return { bl:{}, srs:{}, bribe:"", scores:[], flashBestStreak:0 }; }
+function sanitizeStore(parsed){
+  const next=defaultStore();
+  if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)) return next;
+  if(parsed.bl&&typeof parsed.bl==="object"&&!Array.isArray(parsed.bl)){
+    for(const [id,rec] of Object.entries(parsed.bl)){
+      if(!rec||typeof rec!=="object") continue;
+      const reasons={};
+      if(rec.reasons&&typeof rec.reasons==="object"){
+        for(const r of ["漏尾音","拼写反","听错句"]){
+          const v=Number(rec.reasons[r]);
+          if(Number.isFinite(v)&&v>0) reasons[r]=Math.floor(v);
+        }
+      }
+      next.bl[id]={ f:Math.max(1,Math.floor(Number(rec.f)||1)), ok:Math.max(0,Math.min(1,Math.floor(Number(rec.ok)||0))), reasons };
+    }
+  }
+  if(parsed.srs&&typeof parsed.srs==="object"&&!Array.isArray(parsed.srs)){
+    for(const [id,s] of Object.entries(parsed.srs)){
+      if(!s||typeof s!=="object") continue;
+      const ef=Number(s.ef), rep=Number(s.rep), interval=Number(s.interval), due=Number(s.due);
+      next.srs[id]={
+        ef:Number.isFinite(ef)?Math.min(3.0,Math.max(1.3,ef)):2.5,
+        rep:Number.isFinite(rep)&&rep>=0?Math.floor(rep):0,
+        interval:Number.isFinite(interval)&&interval>=0?interval:0,
+        due:Number.isFinite(due)&&due>=0?due:0
+      };
+    }
+  }
+  if(Array.isArray(parsed.scores)) next.scores=parsed.scores.filter(n=>typeof n==="number"&&Number.isFinite(n)&&n>=0&&n<=100);
+  if(typeof parsed.bribe==="string") next.bribe=parsed.bribe.slice(0,16);
+  if(typeof parsed.flashBestStreak==="number"&&Number.isFinite(parsed.flashBestStreak)&&parsed.flashBestStreak>=0) next.flashBestStreak=Math.floor(parsed.flashBestStreak);
+  return next;
+}
+const store = (() => {
+  try { return sanitizeStore(JSON.parse(localStorage.getItem(KEY) || "{}")); }
+  catch (_) { return defaultStore(); }
+})();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (_) {} };
+function localDateKey(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function getSpeechEnvState(){
+  const ua=navigator.userAgent||"";
+  const isInAppWebView=/MicroMessenger|QQ\/|MQQBrowser|BytedanceWebview|Aweme|FBAN|FBAV|Instagram|Line\//i.test(ua);
+  const isSecure=window.isSecureContext||location.hostname==="localhost"||location.hostname==="127.0.0.1";
+  const hasMic=Boolean(isSecure&&navigator.mediaDevices&&typeof navigator.mediaDevices.getUserMedia==="function");
+  const hasSR=Boolean(window.SpeechRecognition||window.webkitSpeechRecognition);
+  return { isInAppWebView, hasMic, hasSR, canVoiceScore:hasMic&&hasSR };
+}
+async function copyPageUrlForExternalBrowser(fbEl){
+  const url=location.href;
+  if(navigator.clipboard?.writeText){
+    try{
+      await navigator.clipboard.writeText(url);
+      if(fbEl){ fbEl.className="fb ok"; fbEl.textContent="已复制链接，请粘贴到 Safari / Chrome 打开"; }
+      return;
+    }catch(_){}
+  }
+  if(fbEl){ fbEl.className="fb"; fbEl.textContent=`请手动复制地址：${url}`; }
+}
+
+let dayIdx=0, itemIdx=0, tab="learn", hp=5, lastHp=5, combo=0, maxCombo=0, leftSec=900, timerId=null;
+let sfxOn=true, voiceOn=true, quietOn=false, bgmOn=false, bgmManualOff=false, bgmTargetGain=0.055;
+let ctx=null, bgmTimer=null, bgmGain=null, subGain=null, duckTimer=null, audioUnlocked=false, introPlayed=false;
+let fails=[], frozen=null, moodTimer=null, lastVoiceAt=0, lastTapFeelAt=0, ratingNavTimer=null, furnaceNavTimer=null;
+let miniMode="blocks", flashBlindAudio=false, gameScore=0, flashTimer=null, flashLeft=45, flashStreak=0, flashBestStreak=store.flashBestStreak||0;
+let micStream=null, micRaf=null, micSource=null, micAnalyser=null, micActive=false, furnaceFilter="ALL", furnaceQueue=[];
+let activeRecCancel=null, isRelocking=false;
+let lockFailCount=0, lockUntil=0, lockCooldownTimer=null, hiddenAt=0, lastActiveAt=Date.now();
+
+const PRAISE_LINES=["Great!","Nice!","Awesome!"];
+const RETRY_LINES=["Think again!","Keep going!","Try again!"];
+const REASONS=["漏尾音","拼写反","听错句"];
+const RATING_META=[
+  { rating:"again", label:"重来" },
+  { rating:"hard",  label:"困难" },
+  { rating:"good",  label:"良好" },
+  { rating:"easy",  label:"简单" }
+];
+const pickLine = arr => arr[Math.floor(Math.random()*arr.length)];
+
+function vibrate(pattern){ try{ if(typeof navigator!=="undefined" && typeof navigator.vibrate==="function") navigator.vibrate(pattern); }catch(_){} }
+function setMood(mode, ms=1300){
+  const el=document.getElementById("devilFace"), cap=document.getElementById("moodCaption");
+  el.classList.remove("idle","roast","hit","win"); el.classList.add(mode);
+  const map={ idle:"30天契约 · 待命", roast:"毒舌审视", hit:"灵魂受创", win:"勉强认可" };
+  if(cap) cap.textContent = map[mode] || "30天契约 · 待命";
+  clearTimeout(moodTimer);
+  if(mode!=="idle") moodTimer=setTimeout(()=>{ el.classList.remove("roast","hit","win"); el.classList.add("idle"); if(cap) cap.textContent="30天契约 · 待命"; }, ms);
+}
+function audio(){ if(!ctx){ const C=window.AudioContext||window.webkitAudioContext; if(C) ctx=new C(); } if(ctx && ctx.state==="suspended") ctx.resume().catch(()=>{}); return ctx; }
+function tone(f, d=0.07, type="triangle", gVal=0.07){
+  if(!sfxOn) return; const c=audio(); if(!c) return;
+  const o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.value=f;
+  g.gain.setValueAtTime(gVal,c.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+d);
+  o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+d);
+}
+function tapFeel(kind="tap"){
+  if(!sfxOn) return; const now=Date.now(); if(now-lastTapFeelAt<35) return; lastTapFeelAt=now;
+  if(kind==="ok"){ vibrate([14,28,18]); return; } if(kind==="bad"){ vibrate([45,30,55]); return; }
+  vibrate(10); tone(540,0.025,"sine",0.022);
+}
+function startBgm(lowVolume=false){
+  const c=audio(), btn=document.getElementById("bgmBtn"); if(!c) return;
+  bgmManualOff=false; bgmTargetGain=lowVolume?0.028:0.055;
+  if(bgmOn && bgmTimer){ if(bgmGain){ bgmGain.gain.cancelScheduledValues(c.currentTime); bgmGain.gain.setTargetAtTime(bgmTargetGain,c.currentTime,0.08); } btn.textContent="BGM：开"; btn.classList.add("active"); return; }
+  bgmOn=true; btn.textContent="BGM：开"; btn.classList.add("active");
+  bgmGain=c.createGain(); bgmGain.gain.setValueAtTime(0.0001,c.currentTime); bgmGain.gain.setTargetAtTime(bgmTargetGain,c.currentTime,0.12); bgmGain.connect(c.destination);
+  subGain=c.createGain(); subGain.gain.value=0.35; subGain.connect(bgmGain);
+  const notes=[55,55,65.41,55,73.42,55,61.74,49]; let i=0;
+  const stepMs=Math.round(60000/(DAYS[dayIdx]?.bpm||110)/2);
+  clearInterval(bgmTimer);
+  bgmTimer=setInterval(()=>{
+    if(!bgmOn||!bgmGain) return;
+    const freq=notes[i++%notes.length];
+    const o=c.createOscillator(), f=c.createBiquadFilter(), g=c.createGain();
+    o.type="sawtooth"; o.frequency.value=freq; f.type="lowpass"; f.frequency.value=hp<=2?160:220;
+    g.gain.setValueAtTime(0.38,c.currentTime); g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+stepMs/1150);
+    o.connect(f); f.connect(g); g.connect(bgmGain); o.start(); o.stop(c.currentTime+stepMs/1050);
+  }, stepMs);
+}
+function unduck(fadeSec=0.14){
+  clearTimeout(duckTimer); duckTimer=null;
+  if(!bgmGain||!ctx||!bgmOn||bgmManualOff) return;
+  const t=ctx.currentTime;
+  bgmGain.gain.cancelScheduledValues(t);
+  bgmGain.gain.setTargetAtTime(bgmTargetGain,t,fadeSec);
+}
+function stopBgm(byUser=false){
+  const btn=document.getElementById("bgmBtn"); if(byUser) bgmManualOff=true;
+  bgmOn=false; clearTimeout(duckTimer); duckTimer=null; btn.textContent="BGM：关"; btn.classList.remove("active");
+  clearInterval(bgmTimer); bgmTimer=null; if(bgmGain){ try{bgmGain.disconnect();}catch(_){} bgmGain=null; } subGain=null;
+}
+function toggleBgm(){ if(bgmOn) stopBgm(true); else startBgm(false); }
+function duck(ms=1100){
+  if(!bgmGain||!ctx||!bgmOn||bgmManualOff) return;
+  const t=ctx.currentTime, floorGain=Math.max(0.004,bgmTargetGain*0.25);
+  clearTimeout(duckTimer); bgmGain.gain.cancelScheduledValues(t); bgmGain.gain.setTargetAtTime(floorGain,t,0.045);
+  duckTimer=setTimeout(()=>unduck(0.16), Math.max(180,ms-250));
+}
+function stopMicMeter(){
+  micActive=false;
+  if(micRaf){ cancelAnimationFrame(micRaf); micRaf=null; }
+  if(micSource){ try{micSource.disconnect();}catch(_){} micSource=null; }
+  if(micAnalyser){ try{micAnalyser.disconnect();}catch(_){} micAnalyser=null; }
+  if(micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; }
+}
+function releaseAudioOnLock(){
+  stopMicMeter(); stopBgm(false);
+  if(ctx && ctx.state==="running" && typeof ctx.suspend==="function") ctx.suspend().catch(()=>{});
+}
+function cancelActiveRecording(reasonText="已结束录音"){
+  if(typeof activeRecCancel==="function") activeRecCancel(reasonText);
+}
+function clearRatingNavTimer(){
+  if(ratingNavTimer){ clearTimeout(ratingNavTimer); ratingNavTimer=null; }
+}
+function clearFurnaceNavTimer(){
+  if(furnaceNavTimer){ clearTimeout(furnaceNavTimer); furnaceNavTimer=null; }
+}
+function scheduleNextCard(listLen){
+  clearRatingNavTimer();
+  ratingNavTimer=setTimeout(()=>{
+    ratingNavTimer=null;
+    if(tab!=="learn") return;
+    itemIdx=(itemIdx+1)%listLen;
+    render();
+  }, 350);
+}
+function unlockAndBootAudio(forceIntro=false){
+  const c=audio(); if(!c) return;
+  const afterUnlock=()=>{
+    if(!audioUnlocked){ audioUnlocked=true; if(!bgmManualOff) startBgm(true); }
+    if(!introPlayed||forceIntro){ introPlayed=true; setMood("roast",950); tone(110,0.28,"sawtooth",0.09); setTimeout(()=>tone(220,0.18,"triangle",0.06),120); }
+  };
+  if(c.state==="running") afterUnlock(); else c.resume().then(afterUnlock).catch(()=>{});
+}
+function pickVoice(){
+  if(!("speechSynthesis" in window)) return null;
+  const list=speechSynthesis.getVoices()||[];
+  return list.find(v=>/en-US/i.test(v.lang)&&!/compact|espeak/i.test(v.name)) || list.find(v=>/^en/i.test(v.lang)) || null;
+}
+function speak(t,r=1){
+  if(quietOn) return; tone(650,0.05,"sine",0.05); duck(1200);
+  if(!("speechSynthesis" in window)) return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); const v=pickVoice(); if(v) u.voice=v; u.lang="en-US"; u.rate=r; speechSynthesis.speak(u); }catch(_){}
+}
+function sayFeedback(kind, customText){
+  if(!sfxOn||!voiceOn||quietOn) return; const now=Date.now(); if(now-lastVoiceAt<450) return; lastVoiceAt=now;
+  const text=customText||(kind==="ok"?pickLine(PRAISE_LINES):pickLine(RETRY_LINES)); duck(1000);
+  if(!("speechSynthesis" in window)) return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); const v=pickVoice(); if(v) u.voice=v; u.lang="en-US"; u.rate=kind==="ok"?1.08:0.96; u.pitch=kind==="ok"?1.15:0.85; speechSynthesis.speak(u); }catch(_){}
+}
+
+function fallbackHash(str){
+  let h=2166136261;
+  for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
+  return "fnv_"+(h>>>0).toString(16);
+}
+async function hashPwd(pwd, salt){
+  const raw=`${salt}:${pwd}`;
+  if(window.crypto?.subtle){
+    const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw));
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  return fallbackHash(raw);
+}
+function loadAuth(){ try{ return JSON.parse(localStorage.getItem(AUTH_KEY)||"null"); }catch(_){ return null; } }
+async function ensureDefaultAuth(){
+  if(loadAuth()) return;
+  const salt="devil-salt-v1", hash=await hashPwd("159357",salt);
+  localStorage.setItem(AUTH_KEY,JSON.stringify({ enabled:true, salt, hash }));
+}
+async function setCustomAuth(pwd){
+  if(!pwd){ localStorage.setItem(AUTH_KEY,JSON.stringify({ enabled:false })); return; }
+  const salt=`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
+  const hash=await hashPwd(pwd,salt);
+  localStorage.setItem(AUTH_KEY,JSON.stringify({ enabled:true, salt, hash }));
+}
+function loadLockCfg(){ try{ return Object.assign({ timeoutMs:180000 },JSON.parse(localStorage.getItem(LOCK_CFG_KEY)||"{}")); }catch(_){ return { timeoutMs:180000 }; } }
+function saveLockCfg(cfg){ try{ localStorage.setItem(LOCK_CFG_KEY,JSON.stringify(cfg)); }catch(_){} }
+function enterApp(){ lastActiveAt=Date.now(); unlockAndBootAudio(false); document.getElementById("intro").classList.add("hide"); }
+function relockScreen(){
+  const intro=document.getElementById("intro");
+  if(!intro || !intro.classList.contains("hide") || isRelocking) return;
+  isRelocking=true;
+  try{
+    clearRatingNavTimer();
+    clearFurnaceNavTimer();
+    cancelActiveRecording("已重锁，录音已中止");
+    stopFlashTimer();
+    releaseAudioOnLock();
+    if(timerId){ clearInterval(timerId); timerId=null; }
+    const inp=document.getElementById("lockPwd"), err=document.getElementById("lockErr");
+    if(inp) inp.value="";
+    if(err && Date.now()>=lockUntil) err.textContent="已超时自动重锁，请输入密码";
+    intro.classList.remove("hide");
+  } finally {
+    isRelocking=false;
+  }
+}
+function checkLockTimeoutOnResume(){
+  const cfg=loadLockCfg();
+  const baseTs=hiddenAt||lastActiveAt;
+  if(!baseTs || cfg.timeoutMs<0){ hiddenAt=0; lastActiveAt=Date.now(); return; }
+  const auth=loadAuth();
+  if(auth && auth.enabled && Date.now()-baseTs>=cfg.timeoutMs) relockScreen();
+  hiddenAt=0; lastActiveAt=Date.now();
+}
+function startLockCooldown(){
+  lockUntil=Date.now()+30000;
+  const err=document.getElementById("lockErr"), btn=document.getElementById("unlockBtn");
+  btn.disabled=true; clearInterval(lockCooldownTimer);
+  lockCooldownTimer=setInterval(()=>{
+    const rem=Math.ceil((lockUntil-Date.now())/1000);
+    if(rem<=0){ clearInterval(lockCooldownTimer); btn.disabled=false; err.textContent=""; return; }
+    err.textContent=`输错过多，请 ${rem}s 后再试`;
+  },500);
+}
+async function verifyAndEnter(isSettingNew=false){
+  const inp=document.getElementById("lockPwd"), err=document.getElementById("lockErr");
+  if(Date.now()<lockUntil) return;
+  await ensureDefaultAuth();
+  const auth=loadAuth(), val=inp.value.trim();
+  if(isSettingNew){
+    if(val.length<4){ err.textContent="新密码至少 4 位"; return; }
+    await setCustomAuth(val); lockFailCount=0; err.textContent=""; enterApp(); return;
+  }
+  if(!auth || !auth.enabled){ enterApp(); return; }
+  const digest=await hashPwd(val,auth.salt);
+  if(digest===auth.hash){ lockFailCount=0; err.textContent=""; enterApp(); }
+  else {
+    lockFailCount++; vibrate([45,30,55]);
+    if(lockFailCount>=5) startLockCooldown();
+    else err.textContent=`密码错误（${lockFailCount}/5）`;
+  }
+}
+
+function formatIntervalDays(days){
+  if(days<=0) return "10m";
+  if(days<1) return `${Math.max(1,Math.round(days*24))}h`;
+  if(days<30) return `${Math.round(days)}d`;
+  return `${Math.round(days/30)}mo`;
+}
+function scheduleRating(prev, rating, now=Date.now()){
+  const s = Object.assign({ ef:2.5, rep:0, interval:0, due:now, lapses:0 }, prev || {});
+  if(rating==="again"){
+    const ef=Math.max(1.3,+(s.ef-0.2).toFixed(2));
+    return { srs:{ ef, rep:0, interval:0, due:now+10*60000, lapses:(s.lapses||0)+1 }, intervalDays:0 };
+  }
+  let interval=s.interval, rep=s.rep, ef=s.ef;
+  if(rating==="hard"){
+    ef=Math.max(1.3,+(ef-0.15).toFixed(2));
+    interval=rep===0?0.5:Math.max(1,+(interval*1.2).toFixed(2));
+    rep+=1;
+  } else if(rating==="good"){
+    if(rep===0) interval=1;
+    else if(rep===1) interval=3;
+    else interval=+(interval*ef).toFixed(2);
+    rep+=1;
+  } else {
+    ef=Math.min(3.0,+(ef+0.15).toFixed(2));
+    interval=rep===0?4:Math.max(4,+(interval*ef*1.3).toFixed(2));
+    rep+=1;
+  }
+  return { srs:{ ef, rep, interval, due:now+interval*DAY_MS, lapses:s.lapses||0 }, intervalDays:interval };
+}
+function applyRating(id, rating, reason="听错句"){
+  const now=Date.now();
+  const prevBl=store.bl[id];
+  const { srs, intervalDays }=scheduleRating(store.srs[id], rating, now);
+  store.srs[id]=srs;
+  let graduated=false;
+  if(rating==="again"){
+    fails.push(id);
+    const reasons=Object.assign({}, prevBl?.reasons||{});
+    reasons[reason]=(reasons[reason]||0)+1;
+    store.bl[id]={ f:(prevBl?.f||0)+1, ok:0, reasons };
+  } else if(prevBl){
+    const nextOk=prevBl.ok+(rating==="easy"?2:1);
+    if(nextOk>=2){ delete store.bl[id]; graduated=true; }
+    else store.bl[id]=Object.assign({}, prevBl, { ok:nextOk });
+  }
+  save();
+  return { intervalText:formatIntervalDays(intervalDays), graduated };
+}
+function recordFail(id, reason="听错句"){ applyRating(id, "again", reason); }
+function recordPass(id){ applyRating(id, "good"); }
+
+function stopFlashTimer(){ if(flashTimer){ clearInterval(flashTimer); flashTimer=null; } }
+
+function hud(){
+  const box=document.getElementById("hpBars"), meter=document.getElementById("hpMeter");
+  if(!box.children.length){ for(let i=0;i<5;i++){ const d=document.createElement("div"); d.className="hp-seg"; box.appendChild(d); } }
+  [...box.children].forEach((seg,idx)=>{
+    const wasOn=idx<lastHp, isOn=idx<hp;
+    seg.classList.toggle("on",isOn); seg.classList.remove("drain","heal");
+    if(wasOn&&!isOn){ void seg.offsetWidth; seg.classList.add("drain"); }
+    if(!wasOn&&isOn){ void seg.offsetWidth; seg.classList.add("heal"); }
+  });
+  box.classList.toggle("low",hp>0&&hp<=2); meter.style.width=`${(hp/5)*100}%`; lastHp=hp;
+  const m=String(Math.floor(leftSec/60)).padStart(2,"0"), s=String(leftSec%60).padStart(2,"0");
+  document.getElementById("clockView").textContent=`${m}:${s}`;
+  document.getElementById("statView").textContent=`连击 ${combo} · 炉 ${Object.keys(store.bl).length}`;
+}
+
+function fail(id, card, fb, msg, reason="听错句"){
+  hp=Math.max(0,hp-1); combo=0; recordFail(id,reason);
+  setMood("hit",1400); duck(1300); tone(145,0.2,"sawtooth",0.11); vibrate([45,30,55]); sayFeedback("bad");
+  if(card){ card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); }
+  if(fb){ fb.className="fb bad"; fb.textContent=msg; } hud(); if(hp===0) openDetention();
+}
+function pass(id, fb, msg, speakPraise=true){
+  combo++; maxCombo=Math.max(maxCombo,combo); recordPass(id);
+  setMood("win",1200); tone(520+Math.min(combo,8)*60,0.1); vibrate([14,28,18]);
+  if(speakPraise) setTimeout(()=>sayFeedback("ok","Great!"),260);
+  if(fb){ fb.className="fb ok"; fb.textContent=msg; } hud();
+}
+
+function renderDays(){
+  const el=document.getElementById("days"); el.innerHTML="";
+  DAYS.forEach((d,i)=>{
+    const b=document.createElement("button");
+    b.textContent=`D${d.day} ${d.theme}`;
+    if(i===dayIdx) b.className="active";
+    b.onclick=()=>{ clearRatingNavTimer(); clearFurnaceNavTimer(); cancelActiveRecording("已切天，录音已中止"); dayIdx=i; itemIdx=0; renderDays(); render(); if(bgmOn) startBgm(bgmTargetGain<0.04); };
+    el.appendChild(b);
+  });
+  const activeBtn=el.children[dayIdx];
+  if(activeBtn) activeBtn.scrollIntoView({inline:"center",behavior:"smooth"});
+  document.getElementById("rangeLabel").textContent = dayIdx<7 ? "第 1-7 天 · 原型库" : "第 8-30 天 · 场景扩展";
+  document.getElementById("packBtn").textContent = dayIdx<7 ? "切到 D8-30" : "回 D1-7";
+}
+
+function analyzeDiff(target, said){
+  const norm=s=>s.toLowerCase().replace(/[^a-z']/g," ").trim().split(/\s+/).filter(Boolean);
+  const tgt=norm(target), got=new Set(norm(said));
+  const tokens=tgt.map(w=>({w,ok:got.has(w)}));
+  return { pct:Math.round(tokens.filter(x=>x.ok).length/Math.max(1,tokens.length)*100), tokens };
+}
+function collectFurnaceCounts(){
+  const counts={ ALL:0, "漏尾音":0, "拼写反":0, "听错句":0 };
+  for(const rec of Object.values(store.bl)){
+    counts.ALL+=1;
+    for(const r of REASONS) if((rec?.reasons?.[r]||0)>0) counts[r]+=1;
+  }
+  return counts;
+}
+function filteredFurnaceIds(){
+  const ids=Object.keys(store.bl);
+  if(furnaceFilter==="ALL") return ids;
+  return ids.filter(id=>(store.bl[id]?.reasons?.[furnaceFilter]||0)>0);
+}
+
+function render(){
+  clearRatingNavTimer();
+  clearFurnaceNavTimer();
+  cancelActiveRecording("已切换卡片，录音已中止");
+  stopFlashTimer();
+  const st=document.getElementById("stage"), pager=document.getElementById("pager");
+  const list=DAYS[dayIdx].items;
+  const activeItemId=(tab==="blacklist"&&furnaceQueue.length)?furnaceQueue[itemIdx%furnaceQueue.length]:null;
+  const it=activeItemId?(ALL.find(a=>a.id===activeItemId)||list[0]):list[itemIdx%list.length];
+  pager.style.display=(tab==="game"||tab==="blacklist")?"none":"grid";
+
+  if(tab==="blacklist"){
+    const counts=collectFurnaceCounts();
+    const ids=filteredFurnaceIds(), training=furnaceQueue.length>0;
+    st.innerHTML=`<div class="card">
+      <div class="meta"><span>错题炉灶 · 连对 2 次出炉</span><span class="tag">${ids.length} 句</span></div>
+      <div class="filter-row">
+        ${["ALL",...REASONS].map(f=>`<button type="button" class="pill-btn ${furnaceFilter===f?"active":""}" data-f="${f}">${f==="ALL"?"全部":f} ${counts[f]}</button>`).join("")}
+        <button type="button" class="pill-btn primary" id="startFurnaceBtn">${training?"退出特训":"一键特训"}</button>
+      </div>
+      ${training?`<div class="phrase">${it.p}</div><div class="zh">${it.zh}</div>
+        <div class="roast">当前回炉进度：${store.bl[it.id]?.ok||0}/2 · 点“听原音”后自检过关</div>
+        <div class="grid-2"><button type="button" class="big-btn" id="fHear">听原音</button><button type="button" class="primary big-btn" id="fPass">本轮过关</button></div>
+        <div class="fb" id="fFb"></div>`:
+      (ids.length?ids.map(id=>{
+        const x=ALL.find(a=>a.id===id), rec=store.bl[id], srs=store.srs[id]||{interval:0};
+        if(!x) return "";
+        const topReason=Object.entries(rec.reasons||{}).sort((a,b)=>b[1]-a[1])[0]?.[0]||"听错句";
+        return `<div class="furnace-item"><div><b>${x.p}</b> <span style="color:var(--muted)">${x.zh}</span><div style="font-size:12px;color:#ff9eb2">错 ${rec.f} 次 · 过 ${rec.ok}/2 · 间隔 ${srs.interval}d · 主因：${topReason}</div></div><button type="button" class="pill-btn" data-jump="${id}">练这句</button></div>`;
+      }).join(""):`<div style="padding:18px 0;color:var(--muted)">当前筛选下没有错题，炉灶已清空。</div>`)}
+    </div>`;
+    st.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ clearFurnaceNavTimer(); furnaceFilter=b.dataset.f; furnaceQueue=[]; itemIdx=0; render(); });
+    st.querySelector("#startFurnaceBtn").onclick=()=>{
+      clearFurnaceNavTimer();
+      if(furnaceQueue.length){ furnaceQueue=[]; render(); return; }
+      const pool=filteredFurnaceIds(); if(!pool.length) return;
+      furnaceQueue=pool; itemIdx=0; render();
+    };
+    st.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{ clearFurnaceNavTimer(); furnaceQueue=[b.dataset.jump]; itemIdx=0; render(); });
+    if(training){
+      st.querySelector("#fHear").onclick=()=>speak(it.p,0.95);
+      st.querySelector("#fPass").onclick=()=>{
+        const targetId=it.id;
+        recordPass(targetId);
+        furnaceQueue=filteredFurnaceIds();
+        if(itemIdx>=furnaceQueue.length) itemIdx=0;
+        hud();
+        const fb=st.querySelector("#fFb");
+        if(!store.bl[targetId]){ fb.className="fb ok"; fb.textContent="🔥 已连对 2 次，移出错题炉灶！"; }
+        else { fb.className="fb ok"; fb.textContent=`✅ 进度 ${store.bl[targetId].ok}/2`; }
+        clearFurnaceNavTimer();
+        furnaceNavTimer=setTimeout(()=>{
+          furnaceNavTimer=null;
+          if(tab==="blacklist"&&furnaceQueue.length){ itemIdx=(itemIdx+1)%furnaceQueue.length; render(); }
+        },700);
+      };
+    }
+    return;
+  }
+  if(tab==="game"){ renderMiniGame(st,list); return; }
+
+  if(tab==="learn"){
+    const srs=store.srs[it.id], now=Date.now();
+    const ratingSpecs=RATING_META.map(m=>({ ...m, intervalText:formatIntervalDays(scheduleRating(srs,m.rating,now).intervalDays) }));
+    st.innerHTML=`<div class="card" data-last-reason="听错句">
+      <div class="meta"><span>第 ${(itemIdx%list.length)+1}/${list.length} 句 · EF ${srs?srs.ef:2.5}</span><span class="tag">${store.bl[it.id]?"回炉":"核心 "+it.core}</span></div>
+      <div class="phrase">${it.p}</div><div class="zh">${it.zh}</div>
+      <div class="chips" id="chipsBox">
+        ${it.blocks.map((b,idx)=>`<button type="button" class="chip-btn" data-idx="${idx}">${b}</button>`).join("")}
+        <button type="button" class="merge-btn" id="mergeBtn">咬合合成</button>
+      </div>
+      <div class="roast">${it.roast}</div><div class="pitfall">坑：${it.pitfall}</div>
+      <div class="grid-2"><button class="big-btn" id="p1">领读 1.0x</button><button class="big-btn" id="p08">慢速 0.8x</button></div>
+      <div class="rec-row" id="recRow">
+        <button class="primary full-btn" id="recBtn" style="margin-top:0;">${quietOn?"✓ 轻声自检通过":"🎤 语音跟读打分"}</button>
+        <button type="button" class="stop-rec-btn" id="stopRecBtn" style="display:none;" disabled>⏹ 结束录音</button>
+      </div>
+      <div class="fallback-bar" id="fallbackBar">
+        <div class="fallback-title" id="fallbackTitle">当前环境无麦克风识别，可手动自评：</div>
+        <div class="fallback-actions">
+          <button type="button" class="primary fallback-btn" id="fbPassBtn">✓ 手动自评通过</button>
+          <button type="button" class="fallback-btn" id="fbCopyUrlBtn">复制链接去浏览器</button>
+        </div>
+        <div class="fallback-reasons">
+          <button type="button" class="fallback-btn" data-fb-reason="漏尾音">标错：漏尾音</button>
+          <button type="button" class="fallback-btn" data-fb-reason="拼写反">标错：拼写反</button>
+          <button type="button" class="fallback-btn" data-fb-reason="听错句">标错：听错句</button>
+        </div>
+      </div>
+      <div class="rating-grid">
+        ${ratingSpecs.map(s=>`<button type="button" class="rating-btn" data-rating="${s.rating}"><strong>${s.label}</strong><span>${s.intervalText}</span></button>`).join("")}
+      </div>
+      <div class="wave" id="wave">${"<i></i>".repeat(9)}</div>
+      <div class="interim-draft" id="interimDraft"></div>
+      <div class="fb" id="fb"></div>
+      <div class="diff-tokens" id="diffBox"></div>
+      <div class="reason-row" id="reasonBox">
+        ${REASONS.map(r=>`<button type="button" class="reason-chip" data-r="${r}">标错：${r}</button>`).join("")}
+      </div>
+    </div>`;
+    const card=st.querySelector(".card"), fb=document.getElementById("fb"), wave=document.getElementById("wave"), chipsBox=document.getElementById("chipsBox"), diffBox=document.getElementById("diffBox");
+    const interimDraft=document.getElementById("interimDraft");
+    const recRow=document.getElementById("recRow"), recBtn=document.getElementById("recBtn"), stopRecBtn=document.getElementById("stopRecBtn");
+    const env=getSpeechEnvState(), fallbackBar=document.getElementById("fallbackBar"), fallbackTitle=document.getElementById("fallbackTitle");
+
+    if(fallbackBar && !env.canVoiceScore){
+      fallbackBar.classList.add("show");
+      if(fallbackTitle){
+        fallbackTitle.textContent=env.isInAppWebView
+          ?"内置浏览器不支持语音识别，可手动自评或切外部浏览器："
+          :"当前浏览器不支持麦克风打分，可手动自评或标错：";
+      }
+      document.getElementById("fbPassBtn").onclick=()=>{
+        cancelActiveRecording("已手动自评，录音已中止");
+        pass(it.id,fb,"✅ 手动自评通过（已更新 SM-2）",false);
+        scheduleNextCard(list.length);
+      };
+      document.getElementById("fbCopyUrlBtn").onclick=()=>copyPageUrlForExternalBrowser(fb);
+      fallbackBar.querySelectorAll("[data-fb-reason]").forEach(btn=>{
+        btn.onclick=()=>{
+          cancelActiveRecording("已标错入炉，录音已中止");
+          const reason=btn.dataset.fbReason;
+          card.dataset.lastReason=reason;
+          fail(it.id,card,fb,`❌ 已标错「${reason}」并扣 1 血`,reason);
+        };
+      });
+    }
+
+    document.querySelectorAll(".reason-chip").forEach(btn=>btn.onclick=()=>{ card.dataset.lastReason=btn.dataset.r; recordFail(it.id,btn.dataset.r); fb.className="fb bad"; fb.textContent=`已记录「${btn.dataset.r}」`; hud(); });
+    document.querySelectorAll(".rating-btn").forEach(btn=>btn.onclick=()=>{
+      cancelActiveRecording("已评分，录音已中止");
+      const r=btn.dataset.rating, reason=card.dataset.lastReason||"听错句";
+      const res=applyRating(it.id, r, reason);
+      if(r==="again"){ hp=Math.max(0,hp-1); combo=0; setMood("hit",1200); }
+      else { combo++; maxCombo=Math.max(maxCombo,combo); setMood("win",900); }
+      hud();
+      fb.className=`fb ${r==="again"?"bad":"ok"}`;
+      fb.textContent=`已评「${btn.querySelector("strong").textContent}」· 下次 ${res.intervalText}${res.graduated?" · 🔥 已出炉":""}`;
+      if(hp===0) openDetention();
+      else scheduleNextCard(list.length);
+    });
+    chipsBox.querySelectorAll(".chip-btn").forEach(btn=>{ btn.onclick=()=>{ btn.classList.toggle("picked"); setMood("roast",750); speak(btn.textContent,0.9); }; });
+    document.getElementById("mergeBtn").onclick=()=>{ chipsBox.querySelectorAll(".chip-btn").forEach(b=>b.classList.add("picked")); chipsBox.classList.remove("snap"); void chipsBox.offsetWidth; chipsBox.classList.add("snap"); setMood("win",900); speak(it.p,1); setTimeout(()=>chipsBox.classList.remove("snap"),320); };
+    document.getElementById("p1").onclick=()=>{ setMood("roast",900); speak(it.p,1); };
+    document.getElementById("p08").onclick=()=>{ setMood("roast",1100); speak(it.p,0.8); };
+
+    recBtn.onclick=async()=>{
+      if(quietOn || !env.canVoiceScore){
+        if(!quietOn){ quietOn=true; const qBtn=document.getElementById("quietBtn"); if(qBtn){ qBtn.classList.add("active"); qBtn.textContent="轻声：开"; } }
+        speak(it.p,1);
+        pass(it.id,fb,env.isInAppWebView?"内置浏览器不支持语音识别，已自动切「轻声自检」（建议用 Safari/Chrome 打开完整跟读）":"✅ 轻声自检通过（已更新 SM-2）",false);
+        return;
+      }
+
+      let settled=false, sessionCancelled=false, manualStop=false, hadInterim=false;
+      const clearInterim=()=>{ if(!interimDraft||!interimDraft.isConnected) return; interimDraft.textContent=""; interimDraft.classList.remove("show"); };
+      const setInterim=text=>{ if(!interimDraft||!interimDraft.isConnected) return; const clean=text.trim(); if(!clean) return; hadInterim=true; interimDraft.classList.add("show"); interimDraft.innerHTML=`实时草稿：<b>${clean.replace(/</g,"&lt;")}</b>`; };
+      const setRecordingUi=isRecording=>{
+        if(!recRow.isConnected||!recBtn.isConnected||!stopRecBtn.isConnected) return;
+        recRow.classList.toggle("recording",isRecording);
+        recBtn.disabled=isRecording;
+        stopRecBtn.style.display=isRecording?"":"none";
+        stopRecBtn.disabled=!isRecording;
+      };
+      const cleanupRec=()=>{ stopMicMeter(); if(wave.isConnected) wave.classList.remove("active"); clearInterim(); unduck(0.12); };
+
+      fb.className="fb"; fb.textContent="正在请求麦克风权限…";
+      let stream;
+      try{
+        stream=await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true } });
+      } catch(err){
+        const name=err?.name||""; setMood("hit",1000);
+        if(card.isConnected&&fb.isConnected){
+          fb.className="fb bad";
+          fb.textContent=name==="NotAllowedError"||name==="PermissionDeniedError"
+            ?"麦克风权限被拒绝，请在浏览器站点设置中允许麦克风后重试，或使用上方自评区。"
+            :name==="NotFoundError"?"未检测到可用麦克风，可切换「轻声」或上方自评区。"
+            :"无法开启麦克风，请检查系统权限或使用上方自评区。";
+        }
+        return;
+      }
+      if(sessionCancelled||!card.isConnected){ stream.getTracks().forEach(t=>t.stop()); return; }
+
+      duck(2600); wave.classList.add("active"); setMood("roast",2400);
+      micStream=stream; micActive=true;
+      const ac=audio();
+      if(ac){
+        micSource=ac.createMediaStreamSource(stream); micAnalyser=ac.createAnalyser(); micAnalyser.fftSize=64; micSource.connect(micAnalyser);
+        const data=new Uint8Array(micAnalyser.frequencyBinCount), bars=[...wave.querySelectorAll("i")];
+        const tick=()=>{ if(!micActive||!micAnalyser||!wave.isConnected) return; micAnalyser.getByteFrequencyData(data); bars.forEach((bar,i)=>{ bar.style.height=`${Math.max(6,Math.round((data[i%data.length]/255)*30))}px`; }); micRaf=requestAnimationFrame(tick); };
+        tick();
+      }
+
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SR){
+        setTimeout(()=>{ settled=true; activeRecCancel=null; setRecordingUi(false); cleanupRec(); setMood("idle"); if(card.isConnected&&fb.isConnected) fb.textContent="当前浏览器不支持语音转写，可切「轻声」或上方自评区。"; },1100);
+        return;
+      }
+
+      const r=new SR(); r.lang="en-US"; r.interimResults=true; r.maxAlternatives=1;
+      const abortSession=(msg="已手动结束录音")=>{
+        if(settled) return;
+        settled=true; sessionCancelled=true; manualStop=true; activeRecCancel=null;
+        setRecordingUi(false);
+        try{ r.abort(); }catch(_){ try{ r.stop(); }catch(__){} }
+        cleanupRec(); setMood("idle");
+        if(card.isConnected&&fb.isConnected){ fb.className="fb"; fb.textContent=msg; }
+      };
+      activeRecCancel=abortSession;
+      stopRecBtn.onclick=()=>abortSession("已手动结束录音");
+      setRecordingUi(true);
+      fb.textContent="正在听，请跟读…";
+
+      const finish=said=>{
+        if(settled) return;
+        settled=true; sessionCancelled=true; activeRecCancel=null;
+        setRecordingUi(false); cleanupRec();
+        const {pct,tokens}=analyzeDiff(it.p,said);
+        store.scores.push(pct); if(pct>=60) recordPass(it.id); else recordFail(it.id,"漏尾音");
+        save(); hud(); setMood(pct>=60?"win":"hit",1300);
+        if(card.isConnected){
+          if(fb.isConnected){ fb.className=pct>=60?"fb ok":"fb bad"; fb.textContent=`“${said}” · ${pct}%`; }
+          if(diffBox.isConnected) diffBox.innerHTML=tokens.map(t=>`<span class="tok ${t.ok?"ok":"miss"}">${t.w}</span>`).join("");
+        }
+        vibrate(pct>=60?[14,28,18]:[45,30,55]); sayFeedback(pct>=60?"ok":"bad");
+      };
+      r.onresult=e=>{
+        if(settled||!card.isConnected) return;
+        let interimText="", finalText="";
+        for(let i=e.resultIndex;i<e.results.length;i++){
+          const alt=e.results[i]?.[0]?.transcript||"";
+          if(e.results[i].isFinal) finalText+=alt; else interimText+=alt;
+        }
+        if(interimText) setInterim(interimText);
+        if(finalText.trim()) finish(finalText.trim());
+      };
+      r.onerror=e=>{
+        if(settled) return;
+        settled=true; sessionCancelled=true; activeRecCancel=null;
+        setRecordingUi(false); cleanupRec(); setMood("hit",1000);
+        if(card.isConnected&&fb.isConnected){
+          fb.className="fb bad";
+          fb.textContent=e?.error==="not-allowed"?"语音识别权限被拒绝，请在浏览器设置中开启。":"语音识别中断，请重试或使用上方自评区。";
+        }
+      };
+      r.onend=()=>{
+        sessionCancelled=true; activeRecCancel=null; setRecordingUi(false); cleanupRec();
+        if(!settled){ settled=true; setMood("idle"); if(card.isConnected&&fb.isConnected){ fb.className="fb"; fb.textContent=hadInterim?"未收到最终转写，请重试":"未检测到有效语音"; } }
+        else if(!manualStop && card.isConnected && fb.isConnected && !fb.textContent) fb.textContent="录音已结束";
+      };
+      try{ r.start(); }catch(_){ abortSession("语音识别启动失败，请稍后再试。"); }
+    };
+  } else if(tab==="dictation"){
+    st.innerHTML=`<div class="card" id="dc"><div class="meta"><span>默写 ${(itemIdx%list.length)+1}/${list.length}</span><span class="tag">${it.blocks.length} 块</span></div><div class="phrase">${it.zh}</div><div class="roast">${it.roast}</div><input id="inp" type="text" placeholder="输入英文短句" /><div class="grid-2"><button class="big-btn" id="hint">听提示</button><button class="primary big-btn" id="sub">提交</button></div><div class="fb" id="fb"></div></div>`;
+    const card=document.getElementById("dc"), inp=document.getElementById("inp"), fb=document.getElementById("fb");
+    document.getElementById("hint").onclick=()=>{ setMood("roast",900); speak(it.p,0.85); };
+    document.getElementById("sub").onclick=()=>{ const clean=s=>s.toLowerCase().replace(/[^a-z']/g," ").replace(/\s+/g," ").trim(); clean(inp.value)===clean(it.p)?pass(it.id,fb,`✅ 过关！连击 ${combo}`):fail(it.id,card,fb,`❌ 扣1血 · 答案：${it.p}`,"拼写反"); };
+  } else {
+    const opts=[it,...ALL.filter(x=>x.id!==it.id).sort(()=>Math.random()-0.5).slice(0,2)].sort(()=>Math.random()-0.5);
+    st.innerHTML=`<div class="card" id="dlg"><div class="meta"><span>对话 ${(itemIdx%list.length)+1}/${list.length}</span><span class="tag">魔鬼发话</span></div><div class="phrase">“${it.reply}”</div><div class="zh">场景：${it.zh}</div><div class="choices" id="opts"></div><div class="fb" id="fb"></div></div>`;
+    const card=document.getElementById("dlg"), fb=document.getElementById("fb"), box=document.getElementById("opts");
+    opts.forEach(o=>{ const b=document.createElement("button"); b.className="choice"; b.textContent=o.p; b.onclick=()=>o.id===it.id?(speak(o.p,1),pass(it.id,fb,"✅ 回应漂亮！",false)):fail(it.id,card,fb,`❌ 扣1血 · ${it.p}`,"听错句"); box.appendChild(b); });
+  }
+  bindSwipe();
+}
+
+function bindSwipe(){
+  const card=document.querySelector("#stage .card"); if(!card) return;
+  const len=DAYS[dayIdx].items.length;
+  let sx=0, sy=0;
+  card.addEventListener("touchstart",e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
+  card.addEventListener("touchend",e=>{
+    const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>56 && Math.abs(dx)>Math.abs(dy)*1.35){ itemIdx=dx<0?(itemIdx+1)%len:(itemIdx+len-1)%len; render(); }
+  },{passive:true});
+}
+
+function renderMiniGame(stageEl, dayItems){
+  stopFlashTimer();
+  stageEl.innerHTML=`<div class="card"><div class="mode-switch"><button type="button" id="mBlocks" class="${miniMode==="blocks"?"active":""}">🧩 音块拼句</button><button type="button" id="mFlash" class="${miniMode==="flash"?"active":""}">⚡ 45秒快闪</button></div><div id="miniBody"></div></div>`;
+  const body=stageEl.querySelector("#miniBody");
+  stageEl.querySelector("#mBlocks").onclick=()=>{ miniMode="blocks"; renderMiniGame(stageEl,dayItems); };
+  stageEl.querySelector("#mFlash").onclick=()=>{ miniMode="flash"; renderMiniGame(stageEl,dayItems); };
+  if(miniMode==="flash") runFlashMode(body,dayItems); else runBlocksMode(body,dayItems);
+}
+
+function runBlocksMode(body, dayItems){
+  const target=dayItems[Math.floor(Math.random()*dayItems.length)];
+  const shuffled=target.blocks.map((text,id)=>({id,text})).sort(()=>Math.random()-0.5);
+  let picked=[];
+  body.innerHTML=`<div class="meta"><span>学后冷却 · 音块拼句</span><span class="tag">累计 ${gameScore} 分</span></div><div class="phrase">${target.zh}</div><div class="roast">把打乱的拼读块按顺序咬合出来。</div><div class="game-slot" id="slot">点下方音块拼出整句…</div><div class="game-pool" id="pool"></div><div class="grid-2"><button class="big-btn" id="gHint">听原音</button><button class="big-btn" id="gReset">清空重拼</button></div><button class="primary full-btn" id="gCheck">提交拼句</button><div class="fb" id="gFb"></div>`;
+  const slot=body.querySelector("#slot"), pool=body.querySelector("#pool"), fb=body.querySelector("#gFb");
+  const syncPool=()=>{ const used=new Set(picked.map(x=>x.id)); pool.querySelectorAll("button").forEach(b=>b.classList.toggle("used",used.has(Number(b.dataset.id)))); };
+  const drawSlot=()=>{ slot.textContent=""; if(!picked.length){ slot.textContent="点下方音块拼出整句…"; return; } picked.forEach((p,idx)=>{ const t=document.createElement("button"); t.type="button"; t.className="tile-btn active"; t.textContent=p.text; t.onclick=()=>{ picked.splice(idx,1); syncPool(); drawSlot(); }; slot.appendChild(t); }); };
+  shuffled.forEach(item=>{ const b=document.createElement("button"); b.type="button"; b.className="tile-btn"; b.dataset.id=item.id; b.textContent=item.text; b.onclick=()=>{ picked.push(item); syncPool(); drawSlot(); }; pool.appendChild(b); });
+  body.querySelector("#gHint").onclick=()=>{ setMood("roast",900); speak(target.p,0.9); };
+  body.querySelector("#gReset").onclick=()=>{ picked=[]; syncPool(); drawSlot(); fb.textContent=""; };
+  body.querySelector("#gCheck").onclick=()=>{
+    if(picked.map(x=>x.text).join("").toLowerCase()===target.blocks.join("").toLowerCase()){
+      gameScore+=10; recordPass(target.id); setMood("win",1100); vibrate([14,28,18]); speak(target.p,1); setTimeout(()=>sayFeedback("ok","Great!"),650);
+      fb.className="fb ok"; fb.textContent=`🎉 拼对了！${target.p}（+10 分）`; setTimeout(()=>tab==="game"&&miniMode==="blocks"&&runBlocksMode(body,dayItems),1250);
+    } else { recordFail(target.id,"拼写反"); setMood("hit",900); tone(170,0.16,"sawtooth",0.09); vibrate([45,30,55]); sayFeedback("bad","Keep going!"); fb.className="fb bad"; fb.textContent=`顺序不对：${target.blocks.join(" + ")}`; }
+  };
+}
+
+function runFlashMode(body, dayItems){
+  flashLeft=45; flashStreak=0; let roundScore=0, miss=0;
+  body.innerHTML=`<div class="meta"><span id="fClock">剩余 45s</span><button type="button" class="pill-btn" id="fBlind">${flashBlindAudio?"听音盲选：开":"听音盲选：关"}</button><span class="tag" id="fHud">得分 0 · 连击 0</span></div><div class="flash-bar"><i id="fBar"></i></div><div id="fStage"></div>`;
+  const fClock=body.querySelector("#fClock"), fHud=body.querySelector("#fHud"), fBar=body.querySelector("#fBar"), fStage=body.querySelector("#fStage");
+  body.querySelector("#fBlind").onclick=e=>{ flashBlindAudio=!flashBlindAudio; e.target.textContent=flashBlindAudio?"听音盲选：开":"听音盲选：关"; nextQ(); };
+  const nextQ=()=>{
+    if(flashLeft<=0){ fStage.innerHTML=`<div class="phrase">⚡ 45 秒结束！</div><div class="zh">本轮 ${roundScore} 分 · 最高连击 ${flashBestStreak} · 翻车 ${miss} 题</div><button type="button" class="primary full-btn" id="fRetry">再来 45 秒</button>`; fStage.querySelector("#fRetry").onclick=()=>runFlashMode(body,dayItems); return; }
+    const pool=[...dayItems,...ALL.filter(x=>!dayItems.some(d=>d.id===x.id)).slice(0,8)];
+    const target=pool[Math.floor(Math.random()*pool.length)], foil=pool.filter(x=>x.id!==target.id)[Math.floor(Math.random()*(pool.length-1))];
+    const opts=[target,foil].sort(()=>Math.random()-0.5);
+    fStage.innerHTML=`<div class="phrase">${flashBlindAudio?"🎧 听原音盲选":target.zh}</div><div class="roast">${flashBlindAudio?"已隐藏中文，靠耳朵抢答！":"盲选对应英文，别犹豫！"}</div><div class="flash-duo" id="fDuo"></div><div class="fb" id="fFb"></div>`;
+    if(flashBlindAudio) speak(target.p,0.95);
+    const duo=fStage.querySelector("#fDuo"), fb=fStage.querySelector("#fFb");
+    opts.forEach(opt=>{ const b=document.createElement("button"); b.type="button"; b.className="flash-btn"; b.textContent=opt.p;
+      b.onclick=()=>{
+        if(flashLeft<=0) return;
+        if(opt.id===target.id){
+          const mult=flashStreak>=5?2:1; roundScore+=5*mult; gameScore+=5*mult; flashStreak++;
+          if(flashStreak>flashBestStreak){ flashBestStreak=flashStreak; store.flashBestStreak=flashBestStreak; save(); }
+          recordPass(target.id); setMood("win",600); tone(680+Math.min(flashStreak,8)*45,0.08); vibrate([14,28,18]); speak(target.p,1.05);
+          if(flashStreak%3===0) setTimeout(()=>sayFeedback("ok","Great!"),420); fHud.textContent=`得分 ${roundScore} · 连击 ${flashStreak}`; nextQ();
+        } else {
+          flashStreak=0; miss++; recordFail(target.id,"听错句"); setMood("hit",650); tone(160,0.14,"sawtooth",0.09); vibrate([45,30,55]); sayFeedback("bad","Think again!");
+          fb.className="fb bad"; fb.textContent=`错！应为 ${target.p}`; fHud.textContent=`得分 ${roundScore} · 连击 0`; setTimeout(()=>flashLeft>0&&nextQ(),450);
+        }
+      }; duo.appendChild(b);
+    });
+  };
+  nextQ();
+  flashTimer=setInterval(()=>{ if(document.hidden) return; flashLeft=Math.max(0,flashLeft-1); fClock.textContent=`剩余 ${flashLeft}s`; fBar.style.width=`${(flashLeft/45)*100}%`; if(flashLeft===0){ stopFlashTimer(); nextQ(); } },1000);
+}
+
+function openDetention(){
+  clearRatingNavTimer();
+  clearFurnaceNavTimer();
+  cancelActiveRecording("进入留堂，录音已中止");
+  setMood("hit",2000);
+  const target=ALL.find(x=>x.id===fails[fails.length-1])||DAYS[dayIdx].items[0];
+  const opts=[target,...ALL.filter(x=>x.id!==target.id).sort(()=>Math.random()-0.5).slice(0,2)].sort(()=>Math.random()-0.5);
+  document.getElementById("detentionText").textContent=`复仇：选出「${target.zh}」`;
+  const box=document.getElementById("detentionOpts"); box.innerHTML="";
+  opts.forEach(o=>{ const b=document.createElement("button"); b.className="choice"; b.textContent=o.p; b.onclick=()=>{ if(o.id===target.id){ fails=fails.filter(id=>id!==target.id); hp=2; hud(); setMood("win",1100); vibrate([14,28,18]); sayFeedback("ok","Nice!"); document.getElementById("detentionModal").classList.remove("show"); } else { setMood("hit",900); tone(130,0.2,"sawtooth",0.11); vibrate([45,30,55]); sayFeedback("bad","Try again!"); } }; box.appendChild(b); });
+  document.getElementById("detentionModal").classList.add("show");
+}
+
+function openReport(){
+  clearRatingNavTimer();
+  clearFurnaceNavTimer();
+  cancelActiveRecording("查看战绩，录音已中止");
+  stopFlashTimer();
+  const spent=900-leftSec, avg=store.scores.length?Math.round(store.scores.reduce((a,b)=>a+b,0)/store.scores.length)+"%":"未测";
+  const rank=hp===0?"菜得发光":(hp>=3&&spent>=300?"凡人过关":"勉强苟活");
+  setMood(hp===0?"hit":"win",1500);
+  frozen={ rank, t:`${String(Math.floor(spent/60)).padStart(2,"0")}:${String(spent%60).padStart(2,"0")}/15:00`, hp:`${hp}/5`, combo:maxCombo, avg, miniScore:gameScore, flashBest:Math.max(flashBestStreak,flashStreak), blCount:Object.keys(store.bl).length };
+  document.getElementById("rankTitle").textContent=`印章：${rank}`;
+  document.getElementById("reportBody").innerHTML=`时长：<b>${frozen.t}</b><br>血量：<b>${frozen.hp}</b> · 最高连击：<b>${frozen.combo}</b><br>跟读均分：<b>${frozen.avg}</b> · 炉灶残留：<b>${frozen.blCount}</b><br>小游戏累计：<b>${frozen.miniScore} 分</b> · 快闪最高连击：<b>${frozen.flashBest}</b>`;
+  document.getElementById("copyFb").textContent=""; document.getElementById("poster").style.display="none"; document.getElementById("reportModal").classList.add("show");
+}
+
+function setupPwa(){
+  const statusEl=document.getElementById("pwaStatus");
+  if(window.__DEVIL_DISABLE_SW__ || location.protocol==="file:" || !("serviceWorker" in navigator)){
+    if(statusEl) statusEl.textContent="本地离线模式已就绪";
+    return;
+  }
+  const swCode=`const C='devil-pwa-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll([self.location.href])).catch(()=>{}));self.skipWaiting();});self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>r)));});`;
+  const swUrl=URL.createObjectURL(new Blob([swCode],{type:"application/javascript"}));
+  navigator.serviceWorker.register(swUrl).then(()=>{ if(statusEl) statusEl.textContent="Service Worker 已缓存"; }).catch(()=>{ if(statusEl) statusEl.textContent="本地离线模式已就绪"; });
+}
+
+setInterval(()=>{
+  if(!document.hidden && document.getElementById("intro")?.classList.contains("hide")) lastActiveAt=Date.now();
+}, 5000);
+
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden){
+    hiddenAt=Date.now();
+    clearRatingNavTimer();
+    clearFurnaceNavTimer();
+    cancelActiveRecording("已切入后台，录音已中止");
+    stopFlashTimer();
+    return;
+  }
+  checkLockTimeoutOnResume();
+});
+
+window.addEventListener("pageshow", () => {
+  cancelActiveRecording("页面恢复，正在校验锁屏状态");
+  checkLockTimeoutOnResume();
+});
+
+window.addEventListener("pagehide", () => {
+  clearRatingNavTimer();
+  clearFurnaceNavTimer();
+  cancelActiveRecording("页面已离开，录音已中止");
+  releaseAudioOnLock();
+});
+
+document.addEventListener("click", e => {
+  const btn=e.target.closest("button"); if(!btn || btn.disabled) return;
+  if(document.getElementById("intro") && !document.getElementById("intro").classList.contains("hide") && !btn.closest("#lockBox")) return;
+  if(!audioUnlocked) unlockAndBootAudio(false);
+  if(e.detail!==1 || btn.dataset.noTap==="1") return;
+  if(btn.id==="sub"||btn.id==="gCheck"||btn.classList.contains("flash-btn")||btn.classList.contains("choice")){ vibrate(14); return; }
+  tapFeel("tap");
+}, { capture:true });
+
+window.addEventListener("DOMContentLoaded",()=>{
+  setupPwa();
+  ensureDefaultAuth().then(()=>{
+    const a=loadAuth();
+    if(a && !a.enabled) document.getElementById("lockPwd").placeholder="当前未设密码，可直接进入";
+  });
+});
+
+document.getElementById("unlockBtn").onclick=()=>verifyAndEnter(false);
+document.getElementById("setFirstPwdBtn").onclick=()=>verifyAndEnter(true);
+document.getElementById("lockPwd").addEventListener("keydown",e=>{ if(e.key==="Enter") verifyAndEnter(false); });
+
+document.getElementById("bgmBtn").onclick=toggleBgm;
+document.getElementById("sfxBtn").onclick=e=>{ sfxOn=!sfxOn; e.target.classList.toggle("active",sfxOn); if(sfxOn) tone(720,0.05); };
+document.getElementById("voiceBtn").onclick=e=>{ voiceOn=!voiceOn; e.target.classList.toggle("active",voiceOn); if(voiceOn) sayFeedback("ok","Nice!"); };
+document.getElementById("quietBtn").onclick=e=>{ quietOn=!quietOn; e.target.classList.toggle("active",quietOn); e.target.textContent=quietOn?"轻声：开":"轻声：关"; render(); };
+document.getElementById("packBtn").onclick=()=>{ dayIdx=dayIdx<7?7:0; itemIdx=0; renderDays(); render(); };
+document.getElementById("timerBtn").onclick=()=>{ if(timerId){clearInterval(timerId);timerId=null;return;} timerId=setInterval(()=>{ if(document.hidden)return; leftSec=Math.max(0,leftSec-1); hud(); if(!leftSec){clearInterval(timerId);timerId=null;openReport();} },1000); };
+document.getElementById("prevBtn").onclick=()=>{ const len=DAYS[dayIdx].items.length; itemIdx=(itemIdx+len-1)%len; render(); };
+document.getElementById("nextBtn").onclick=()=>{ const len=DAYS[dayIdx].items.length; itemIdx=(itemIdx+1)%len; render(); };
+document.querySelectorAll("#dock button").forEach(b=>b.onclick=()=>{ const next=b.dataset.tab; if(next==="report"){ openReport(); return; } tab=next; furnaceQueue=[]; itemIdx=0; document.querySelectorAll("#dock button").forEach(x=>x.classList.toggle("active",x===b)); render(); });
+
+document.getElementById("ioBtn").onclick=()=>{
+  clearRatingNavTimer();
+  clearFurnaceNavTimer();
+  cancelActiveRecording("打开存档面板，录音已中止");
+  document.getElementById("ioBox").value=JSON.stringify(store,null,2);
+  document.getElementById("lockTimeoutSel").value=String(loadLockCfg().timeoutMs);
+  document.getElementById("ioFb").textContent="";
+  document.getElementById("ioModal").classList.add("show");
+};
+document.getElementById("closeIoBtn").onclick=()=>document.getElementById("ioModal").classList.remove("show");
+document.getElementById("importSaveBtn").onclick=()=>{ const fb=document.getElementById("ioFb"); try{
+  const parsed=JSON.parse(document.getElementById("ioBox").value);
+  if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)) throw new Error("bad");
+  const next=sanitizeStore(parsed);
+  Object.assign(store,next); flashBestStreak=store.flashBestStreak||0; save(); hud(); render(); fb.className="fb ok"; fb.textContent="导入成功"; }catch(_){ fb.className="fb bad"; fb.textContent="JSON 格式无效"; } };
+document.getElementById("exportCleanBtn").onclick=()=>{
+  const cleanJson=JSON.stringify(store,null,2);
+  document.getElementById("ioBox").value=cleanJson;
+  const fb=document.getElementById("ioFb");
+  if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(cleanJson).then(()=>{ fb.className="fb ok"; fb.textContent="已复制纯净存档"; }).catch(()=>{ fb.className="fb"; fb.textContent="已填入文本框"; }); }
+  else { fb.className="fb"; fb.textContent="已填入文本框"; }
+};
+document.getElementById("lockTimeoutSel").addEventListener("change",e=>{
+  const timeoutMs=Number(e.target.value); saveLockCfg({ timeoutMs });
+  const fb=document.getElementById("ioFb"); fb.className="fb ok";
+  fb.textContent=timeoutMs<0?"已设为切后台不重锁":`已设为切后台 ${timeoutMs/60000} 分钟后重锁`;
+});
+document.getElementById("savePwdBtn").onclick=async()=>{
+  const v=document.getElementById("newPwdInput").value.trim(), fb=document.getElementById("ioFb");
+  if(v && v.length<4){ fb.className="fb bad"; fb.textContent="密码至少 4 位"; return; }
+  await setCustomAuth(v); document.getElementById("newPwdInput").value="";
+  fb.className="fb ok"; fb.textContent=v?"已更新本地密码锁":"已关闭启动密码锁";
+};
+document.getElementById("resetSaveBtn").onclick=()=>{ if(!confirm("确定清空 30 天 SM-2 进度与错题炉灶？")) return; clearRatingNavTimer(); clearFurnaceNavTimer(); Object.assign(store,defaultStore()); gameScore=0; flashBestStreak=0; combo=0; maxCombo=0; hp=5; lastHp=5; fails=[]; furnaceQueue=[]; save(); hud(); render(); document.getElementById("ioBox").value=JSON.stringify(store,null,2); document.getElementById("ioFb").className="fb ok"; document.getElementById("ioFb").textContent="已重置"; };
+
+document.getElementById("bribeBtn").onclick=()=>{ const d=localDateKey(); if(store.bribe===d) return alert("今天已贿赂过"); store.bribe=d; save(); hp=1; hud(); setMood("roast",1000); document.getElementById("detentionModal").classList.remove("show"); };
+document.getElementById("giveUpBtn").onclick=()=>{ document.getElementById("detentionModal").classList.remove("show"); openReport(); };
+document.getElementById("closeReportBtn").onclick=()=>document.getElementById("reportModal").classList.remove("show");
+document.getElementById("copyBtn").onclick=()=>{ if(!frozen) return; const txt=`魔鬼学英语打卡｜${frozen.rank}｜时长 ${frozen.t}｜血量 ${frozen.hp}｜连击 ${frozen.combo}｜跟读 ${frozen.avg}｜炉灶残留 ${frozen.blCount}｜小游戏 ${frozen.miniScore}分（快闪最高连击 ${frozen.flashBest}）`; const fb=document.getElementById("copyFb"); if(navigator.clipboard?.writeText){ navigator.clipboard.writeText(txt).then(()=>{ fb.className="fb ok"; fb.textContent="已复制打卡文案"; }).catch(()=>{ fb.className="fb"; fb.textContent=txt; }); } else { fb.className="fb"; fb.textContent=txt; } };
+document.getElementById("exportBtn").onclick=()=>{ if(!frozen) return; const c=document.getElementById("poster"), g=c.getContext("2d"); g.clearRect(0,0,c.width,c.height); const grad=g.createLinearGradient(0,0,c.width,c.height); grad.addColorStop(0,"#1c0b1d"); grad.addColorStop(1,"#09060d"); g.fillStyle=grad; g.fillRect(0,0,c.width,c.height); g.strokeStyle="#ff2e55"; g.lineWidth=8; g.strokeRect(28,28,c.width-56,c.height-56); g.fillStyle="#f7f2f8"; g.font="bold 56px sans-serif"; g.fillText("魔鬼学英语 · 30天战绩卡",72,136); g.fillStyle="#ff9cb0"; g.font="bold 46px sans-serif"; g.fillText(`印章：${frozen.rank}`,72,228); g.fillStyle="#e6d8ec"; g.font="36px sans-serif"; g.fillText(`时长 ${frozen.t}    血量 ${frozen.hp}`,72,340); g.fillText(`最高连击 ${frozen.combo}    跟读均分 ${frozen.avg}`,72,418); g.fillStyle="#ffd7df"; g.font="bold 36px sans-serif"; g.fillText(`小游戏累计 ${frozen.miniScore} 分    快闪最高连击 ${frozen.flashBest}`,72,516); g.fillStyle="#9d8ba6"; g.font="26px sans-serif"; g.fillText(`错题炉灶残留 ${frozen.blCount} 句 · 若无法自动下载请长按截图保存`,72,784); c.style.display="block"; const fb=document.getElementById("copyFb"); try{ const a=document.createElement("a"); a.download="devil-english-30d-report.png"; a.href=c.toDataURL("image/png"); a.click(); fb.className="fb ok"; fb.textContent="海报已生成，若未自动下载请长按上方图片保存"; }catch(_){ fb.className="fb"; fb.textContent="已生成海报预览，请长按上方图片保存"; } };
+
+hud(); renderDays(); render();
+</script>
+</body>
+</html>
+
